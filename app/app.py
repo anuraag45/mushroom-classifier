@@ -437,7 +437,7 @@ with st.sidebar:
 st.markdown(
     '<div class="main-header">'
     '<h1>🍄 Smart Mushroom Classifier</h1>'
-    '<p>Computer Vision–powered Species Identification & Toxicity Risk Assessment</p>'
+    '<p>Experimental genus prediction. Never use this app to decide whether to eat a mushroom.</p>'
     '</div>',
     unsafe_allow_html=True,
 )
@@ -477,14 +477,7 @@ with tab_predict:
                         st.warning(f"Grad-CAM generation failed: {e}")
 
         with col_result:
-            # Choose badge based on toxicity (including safety override)
-            if result["toxicity"] == "EDIBLE":
-                toxicity_badge = '<span class="badge-edible">✅ EDIBLE</span>'
-            elif result["toxicity"] == "UNCERTAIN":
-                toxicity_badge = '<span class="badge-uncertain">⚠️ UNCERTAIN — Treat as POISONOUS</span>'
-            else:
-                toxicity_badge = '<span class="badge-poisonous">☠️ POISONOUS</span>'
-
+            toxicity_badge = '<span class="badge-uncertain">Research prediction only. Never use this result to decide whether to eat a mushroom.</span>'
             st.markdown(
                 f'<div class="result-card">'
                 f'<div class="species-name">{result["species"]}</div>'
@@ -496,7 +489,7 @@ with tab_predict:
             conf_pct = result["confidence"] * 100
             conf_color = "#2ecc71" if conf_pct >= threshold * 100 else "#e74c3c"
 
-            col_m1, col_m2, col_m3 = st.columns(3)
+            col_m1, col_m2 = st.columns(2)
             with col_m1:
                 st.markdown(
                     f'<div class="metric-box"><h3>Confidence</h3>'
@@ -509,20 +502,6 @@ with tab_predict:
                     f'<p style="color: #3498db">{result["species"]}</p></div>',
                     unsafe_allow_html=True,
                 )
-            with col_m3:
-                tox_display = result["toxicity"]
-                if tox_display == "EDIBLE":
-                    tox_col = "#2ecc71"
-                elif tox_display == "UNCERTAIN":
-                    tox_col = "#f39c12"
-                else:
-                    tox_col = "#e74c3c"
-                st.markdown(
-                    f'<div class="metric-box"><h3>Toxicity</h3>'
-                    f'<p style="color: {tox_col}">{tox_display}</p></div>',
-                    unsafe_allow_html=True,
-                )
-
             if result["low_confidence_warning"]:
                 st.markdown(
                     f'<div class="warning-box">'
@@ -550,16 +529,7 @@ with tab_predict:
 with tab_compare:
     st.markdown("### 📊 Model Performance")
 
-    st.markdown("""
-    | Model | Accuracy | Precision | Recall | F1-Score |
-    |-------|----------|-----------|--------|----------|
-    | 🧱 Custom CNN | 22.0% | 0.24 | 0.31 | 0.23 |
-    | 📱 MobileNetV2 | 84.0% | 0.81 | 0.86 | 0.83 |
-    | 🚀 **EfficientNet-B2** | **87.0%** | **0.83** | **0.87** | **0.85** |
-    """)
-
-    st.success("🏆 **EfficientNet-B2** achieves the best performance across all metrics.")
-
+    st.caption("Archived evaluation files may refer to different weights from the hosted checkpoints.")
     # Show local eval files if available
     eval_files = {
         "cnn": os.path.join(os.path.dirname(__file__), "..", "outputs", "cnn_eval_metrics.json"),
@@ -614,20 +584,9 @@ with tab_about:
 
     1. **Image Upload** → Provide a photograph
     2. **Species Classification** → Deep learning identifies the genus
-    3. **Toxicity Assessment** → Genus mapped to edibility
-    4. **Safety Layer** → Low-confidence edible predictions overridden to UNCERTAIN
-    5. **Confidence Scoring** → Model certainty reported
-    6. **Visual Explanation** → Grad-CAM shows influential regions
+    3. **Visual explanation** → Grad-CAM highlights image regions.
 
-    ---
-
-    #### ⚠️ Why Precision Matters
-
-    A false negative (poisonous → edible) can be **fatal**.
-    We prioritize precision for poisonous classes and issue explicit warnings below the confidence threshold.
-    **Low-confidence EDIBLE predictions are automatically overridden to UNSAFE.**
-
-    ---
+    A model score does not establish identification or edibility.
 
     #### 🛠️ Tech Stack
 
